@@ -319,7 +319,7 @@
 <rect x="699" y="238" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="714" y="148" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="714" y="163" width="13" height="13" rx="2" fill="#161b22"/>
-<rect x="714" y="178" width="13" height="13" rx="2" fill="#0e4429"/>
+<rect x="714" y="178" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="714" y="193" width="13" height="13" rx="2" fill="#26a641"/>
 <rect x="714" y="208" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="714" y="223" width="13" height="13" rx="2" fill="#161b22"/>
@@ -388,7 +388,7 @@
 <rect x="849" y="223" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="849" y="238" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="864" y="148" width="13" height="13" rx="2" fill="#006d32"/>
-<text x="32" y="277" fill="#8b949e" font-size="12">best day 74 (2026-10-24) · longest streak 4d · 18 active days</text>
+<text x="32" y="277" fill="#8b949e" font-size="12">best day 74 (2026-10-24) · longest streak 4d · 17 active days</text>
 <text x="757" y="277" fill="#8b949e" font-size="12" text-anchor="end">Less</text>
 <rect x="803" y="267" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="820" y="267" width="13" height="13" rx="2" fill="#0e4429"/>

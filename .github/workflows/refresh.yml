@@ -35,5 +35,6 @@ jobs:
             echo "card unchanged"
           else
             git commit -m "chore: refresh card"
+            git pull --rebase --autostash -q origin main
             git push
           fi
