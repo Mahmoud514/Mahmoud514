@@ -234,6 +234,35 @@ def graph(targets):
             p.append(f'<rect x="{GX + i*STEP}" y="{GY + d["weekday"]*STEP}" width="{SIZE}" '
                      f'height="{SIZE}" rx="2" fill="{LEVELS[level(d["contributionCount"])]}"/>')
 
+    # a little car doing laps over the grid (SMIL, works inside <img>)
+    xs, xe, rad = GX - 14, GX + (len(cal["weeks"]) - 1) * STEP + SIZE + 14, 8
+    ys = [GY + i * STEP + SIZE / 2 for i in range(7)]
+    d = f"M {xs},{ys[0]}"
+    for i, y in enumerate(ys):
+        if i % 2 == 0:
+            d += f" L {xe-rad},{y} Q {xe},{y} {xe},{y+rad}"
+        else:
+            d += f" L {xs+rad},{y} Q {xs},{y} {xs},{y+rad}"
+        if i < 6:
+            d += f" L {xs if i % 2 == 0 else xe},{ys[i+1]-rad}"
+            d += f" Q {xs if i % 2 == 0 else xe},{ys[i+1]} "
+            d += f"{xs+rad if i % 2 == 0 else xe-rad},{ys[i+1]}"
+    p.append(
+        '<g><animateMotion dur="22s" repeatCount="indefinite" rotate="auto" '
+        f'path="{d}"/><g>'
+        '<rect x="-11" y="-5" width="22" height="10" rx="3" fill="#f0883e"/>'
+        '<rect x="-3" y="-4" width="9" height="8" rx="2" fill="#161b22"/>'
+        '<rect x="-9" y="-4" width="4" height="3" rx="1" fill="#161b22"/>'
+        '<rect x="-9" y="1" width="4" height="3" rx="1" fill="#161b22"/>'
+        '<rect x="8" y="-4" width="2" height="2" fill="#ffe08a"/>'
+        '<rect x="8" y="2" width="2" height="2" fill="#ffe08a"/>'
+        '<rect x="-8" y="-7" width="5" height="2" rx="1" fill="#0d1117"/>'
+        '<rect x="-8" y="5" width="5" height="2" rx="1" fill="#0d1117"/>'
+        '<rect x="5" y="-7" width="5" height="2" rx="1" fill="#0d1117"/>'
+        '<rect x="5" y="5" width="5" height="2" rx="1" fill="#0d1117"/>'
+        '</g></g>'
+    )
+
     sy = GY + 7 * STEP + 24
     p.append(f'<text x="32" y="{sy}" fill="{DIM}" font-size="12">best day {best["contributionCount"]} '
              f'({best["date"]}) · longest streak {streak}d · '
