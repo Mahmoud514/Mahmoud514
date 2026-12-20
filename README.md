@@ -24,4 +24,6 @@ I build payment rails and tooling for autonomous agents: Rust services, TypeScri
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![Linux](https://img.shields.io/badge/WSL2-Ubuntu-E95420?style=flat-square&logo=ubuntu&logoColor=white)
 
+<img src="./graph.svg" alt="contribution graph — last 12 months" width="960" />
+
 <sub>Currently building agent wallets, spending policies and on-chain settlement. Open to collaboration — open an issue on anything above.</sub>
