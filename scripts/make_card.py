@@ -2,15 +2,18 @@
 """Render the profile artwork: card.svg (neofetch) + graph.svg (contribution year).
 
 Live data comes from the GitHub API (GH_TOKEN optional), the avatar from the
-profile. Everything is plain SVG made of rects and text, so it renders the same
-through GitHub's image proxy.
+profile. Everything is SVG; the photo is embedded as a data URI so the files
+render through GitHub's image proxy with no external requests.
 """
+import base64
+import io
 import json
+import math
 import os
 import urllib.request
 from datetime import date, datetime
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageEnhance, ImageOps
 
 USER = "Mahmoud514"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -24,15 +27,15 @@ PROFILE = {
     "AI": "Hermes · Claude Code · Codex",
     "Location": "Egypt",
 }
-ACCENT, KEY, VALUE, DIM, BG = "#7ee787", "#a5d6ff", "#e6edf3", "#8b949e", "#0d1117"
+ACCENT, KEY, VALUE, DIM, BG = "#7ee787", "#a5d6ff", "#f0f6fc", "#8b949e", "#0d1117"
 LEVELS = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"]
 FONT = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
 
 W = 960                   # both images
 TOP = 88                  # y where card content starts
-ART_COLS, ART_ROWS = 56, 28
-CW, CH = 6.0, 7.2         # art cell width, cell height (two colour rows per cell)
-INFO_X, KEY_W, LINE_H = 400, 112, 21
+ORB_R = 84                # avatar orb radius
+ORB_X = 152               # orb centre x
+INFO_X, KEY_W, LINE_H = 288, 112, 21
 
 
 def token():
@@ -86,43 +89,53 @@ def uptime(since, now=None):
     return f"{months // 12}y {months % 12}m {days}d"
 
 
-def art(img, cols=ART_COLS, rows=ART_ROWS):
-    """Return rows of (start_x, end_x, colour) runs, each one half-cell tall."""
-    img = img.convert("RGBA").resize((cols * 8, rows * 16), Image.LANCZOS)
-    # clip the avatar to a circle over the card background, so no white box shows
-    mask = Image.new("L", img.size, 0)
-    ImageDraw.Draw(mask).ellipse((0, 0, img.size[0] - 1, img.size[1] - 1), fill=255)
-    canvas = Image.new("RGBA", img.size, BG)
-    canvas.paste(img, (0, 0), mask)
-    img = canvas.convert("RGB").resize((cols, rows * 2), Image.LANCZOS)
-    px = img.load()
-    out = []
-    for y in range(rows * 2):
-        runs, start, cur = [], 0, px[0, y]
-        for x in range(1, cols + 1):
-            c = px[x, y] if x < cols else None
-            if c is None or sum(abs(a - b) for a, b in zip(c, cur)) > 40:
-                runs.append((start, x, "#%02x%02x%02x" % cur))
-                if c is not None:
-                    start, cur = x, c
-        out.append(runs)
-    return out
+def avatar_uri(path):
+    """Fetch the profile photo, square-crop it, return a compact data URI."""
+    with urllib.request.urlopen(f"https://github.com/{USER}.png", timeout=30) as r:
+        open(path, "wb").write(r.read())
+    im = ImageOps.fit(Image.open(path).convert("RGB"), (320, 320),
+                      method=Image.LANCZOS, centering=(0.5, 0.42))
+    # the source photo is a dark B&W frame; lift it before the blue grade eats the shadows
+    im = ImageEnhance.Brightness(ImageOps.autocontrast(im, cutoff=1)).enhance(1.18)
+    im = ImageEnhance.Contrast(im).enhance(1.06)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=86, optimize=True)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 
 
 def esc(t):
     return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-def frame(title, h, gradient="bar"):
+def defs(h, orb_cy):
+    return f"""<defs>
+<linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#7ee787"/><stop offset=".5" stop-color="#79c0ff"/><stop offset="1" stop-color="#d2a8ff"/></linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ee787"/><stop offset=".45" stop-color="#79c0ff"/><stop offset="1" stop-color="#d2a8ff"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".42" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="wash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#79c0ff" stop-opacity=".22"/><stop offset="1" stop-color="#d2a8ff" stop-opacity=".20"/></linearGradient>
+<radialGradient id="glow"><stop offset=".45" stop-color="#79c0ff" stop-opacity=".30"/><stop offset="1" stop-color="#79c0ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig"><stop offset=".58" stop-color="#0d1117" stop-opacity="0"/><stop offset="1" stop-color="#0d1117" stop-opacity=".62"/></radialGradient>
+<radialGradient id="haze"><stop offset="0" stop-color="#7ee787" stop-opacity=".10"/><stop offset="1" stop-color="#7ee787" stop-opacity="0"/></radialGradient>
+<radialGradient id="haze2"><stop offset="0" stop-color="#d2a8ff" stop-opacity=".12"/><stop offset="1" stop-color="#d2a8ff" stop-opacity="0"/></radialGradient>
+<filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".86" intercept=".06"/><feFuncG type="linear" slope=".93" intercept=".10"/><feFuncB type="linear" slope=".96" intercept=".19"/></feComponentTransfer></filter>
+<filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="rim" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.5"/></filter>
+<clipPath id="orb"><circle cx="{ORB_X}" cy="{orb_cy}" r="{ORB_R - 6}"/></clipPath>
+<clipPath id="win"><rect width="{W}" height="{h}" rx="14"/></clipPath>
+</defs>"""
+
+
+def frame(title, h, orb_cy=0):
     """Opening tags shared by both images: rounded window, traffic lights, rule."""
     return [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" viewBox="0 0 {W} {h}" '
         f'font-family="{FONT}">',
-        '<defs><linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#7ee787"/>'
-        '<stop offset=".5" stop-color="#79c0ff"/><stop offset="1" stop-color="#d2a8ff"/></linearGradient>'
-        f'<clipPath id="r"><rect width="{W}" height="{h}" rx="14"/></clipPath></defs>',
-        f'<g clip-path="url(#r)"><rect width="{W}" height="{h}" fill="{BG}"/></g>',
+        defs(h, orb_cy),
+        f'<g clip-path="url(#win)"><rect width="{W}" height="{h}" fill="{BG}"/>'
+        f'<ellipse cx="{W-90}" cy="40" rx="330" ry="200" fill="url(#haze2)"/>'
+        f'<ellipse cx="60" cy="{h}" rx="300" ry="220" fill="url(#haze)"/></g>',
         f'<rect x=".5" y=".5" width="{W-1}" height="{h-1}" rx="14" fill="none" stroke="#30363d"/>',
+        f'<rect x="14" y="1" width="{W-28}" height="1" fill="url(#glass)" opacity=".8"/>',
         '<circle cx="26" cy="26" r="6" fill="#ff5f57"/><circle cx="46" cy="26" r="6" fill="#febc2e"/>'
         '<circle cx="66" cy="26" r="6" fill="#28c840"/>',
         f'<text x="{W/2}" y="30" fill="{DIM}" font-size="12" text-anchor="middle">'
@@ -135,6 +148,32 @@ def close(h):
     return [
         f'<rect x="16" y="{h-18}" width="{W-32}" height="2" rx="1" fill="url(#bar)"/>',
         "</svg>",
+    ]
+
+
+def arc(cx, cy, r, a0, a1):
+    """SVG arc path between two angles (degrees, y-down)."""
+    x0, y0 = cx + r * math.cos(math.radians(a0)), cy + r * math.sin(math.radians(a0))
+    x1, y1 = cx + r * math.cos(math.radians(a1)), cy + r * math.sin(math.radians(a1))
+    large = 1 if abs(a1 - a0) > 180 else 0
+    return f"M {x0:.2f},{y0:.2f} A {r},{r} 0 {large} 1 {x1:.2f},{y1:.2f}"
+
+
+def orb(uri, cy):
+    """The photo as a lit glass orb: halo, gradient ring, colour grade, sheen."""
+    r = ORB_R
+    return [
+        f'<ellipse cx="{ORB_X}" cy="{cy+r*0.95}" rx="{r*0.78}" ry="{r*0.16}" fill="#000" opacity=".55" filter="url(#soft)"/>',
+        f'<circle cx="{ORB_X}" cy="{cy}" r="{r*1.32}" fill="url(#glow)"/>',
+        f'<circle cx="{ORB_X}" cy="{cy}" r="{r-2}" fill="none" stroke="url(#ring)" stroke-width="4" opacity=".85" filter="url(#rim)"/>',
+        f'<image href="{uri}" x="{ORB_X-r+6}" y="{cy-r+6}" width="{2*(r-6)}" height="{2*(r-6)}" '
+        f'preserveAspectRatio="xMidYMid slice" clip-path="url(#orb)" filter="url(#duo)"/>',
+        f'<g clip-path="url(#orb)">'
+        f'<circle cx="{ORB_X}" cy="{cy}" r="{r-6}" fill="url(#wash)" opacity=".75"/>'
+        f'<circle cx="{ORB_X}" cy="{cy}" r="{r-6}" fill="url(#glass)"/>'
+        f'<circle cx="{ORB_X}" cy="{cy}" r="{r-6}" fill="url(#vig)"/>'
+        f'<circle cx="{ORB_X}" cy="{cy}" r="{r-7}" fill="none" stroke="#000" stroke-width="5" opacity=".55" filter="url(#rim)"/></g>',
+        f'<circle cx="{ORB_X}" cy="{cy}" r="{r-2}" fill="none" stroke="url(#ring)" stroke-width="2"/>',
     ]
 
 
@@ -155,30 +194,19 @@ def build(avatar_path, targets):
         ("Link", "github.com/" + USER),
     ]
 
-    art_h = ART_ROWS * CH
     text_top = TOP + 20
     text_bottom = text_top + 16 + LINE_H + 2 + (len(rows) - 1) * LINE_H
     H = int(text_bottom + 34)
-    art_y = (text_top + text_bottom) / 2 - art_h / 2
+    cy = (text_top + text_bottom) / 2
 
-    with urllib.request.urlopen(f"https://github.com/{USER}.png", timeout=30) as r:
-        open(avatar_path, "wb").write(r.read())
-
-    p = frame("neofetch", H)
-    p.append('<g shape-rendering="crispEdges">')
-    for row, runs in enumerate(art(Image.open(avatar_path))):
-        for x0, x1, colour in runs:
-            p.append(
-                f'<rect x="{36 + x0*CW:.2f}" y="{art_y + row*CH/2:.2f}" '
-                f'width="{(x1-x0)*CW:.2f}" height="{CH/2:.2f}" fill="{colour}"/>'
-            )
-    p.append("</g>")
+    p = frame("neofetch", H, cy)
+    p += orb(avatar_uri(avatar_path), cy)
 
     y = text_top
-    p.append(f'<text x="{INFO_X}" y="{y}" fill="{ACCENT}" font-size="17" font-weight="700">mahmoud@github</text>')
+    p.append(f'<text x="{INFO_X}" y="{y}" fill="url(#ring)" font-size="17" font-weight="700">mahmoud@github</text>')
     y += 16
-    p.append(f'<rect x="{INFO_X}" y="{y}" width="{KEY_W + 150}" height="1" fill="#30363d"/>')
-    y += LINE_H + 2
+    p.append(f'<rect x="{INFO_X}" y="{y}" width="{KEY_W + 190}" height="1" fill="url(#bar)" opacity=".5"/>')
+    y += LINE_H + 8
     for k, v in rows:
         p.append(
             f'<text x="{INFO_X}" y="{y}" fill="{KEY}" font-size="13" font-weight="600">{k}</text>'
@@ -218,7 +246,8 @@ def graph(targets):
     p.append(f'<text x="{W-32}" y="88" fill="{DIM}" font-size="12" text-anchor="end">'
              f'{days[0]["date"]} → {days[-1]["date"]}</text>')
 
-    months, seen = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], ""
+    months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    seen = ""
     for i, week in enumerate(cal["weeks"]):
         m = months[int(week["contributionDays"][0]["date"][5:7]) - 1]
         if m != seen:

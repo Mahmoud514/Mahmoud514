@@ -1,11 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="315" viewBox="0 0 960 315" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace">
-<defs><linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#7ee787"/><stop offset=".5" stop-color="#79c0ff"/><stop offset="1" stop-color="#d2a8ff"/></linearGradient><clipPath id="r"><rect width="960" height="315" rx="14"/></clipPath></defs>
-<g clip-path="url(#r)"><rect width="960" height="315" fill="#0d1117"/></g>
+<defs>
+<linearGradient id="bar" x1="0" x2="1"><stop offset="0" stop-color="#7ee787"/><stop offset=".5" stop-color="#79c0ff"/><stop offset="1" stop-color="#d2a8ff"/></linearGradient>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ee787"/><stop offset=".45" stop-color="#79c0ff"/><stop offset="1" stop-color="#d2a8ff"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".42" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="wash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#79c0ff" stop-opacity=".22"/><stop offset="1" stop-color="#d2a8ff" stop-opacity=".20"/></linearGradient>
+<radialGradient id="glow"><stop offset=".45" stop-color="#79c0ff" stop-opacity=".30"/><stop offset="1" stop-color="#79c0ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="vig"><stop offset=".58" stop-color="#0d1117" stop-opacity="0"/><stop offset="1" stop-color="#0d1117" stop-opacity=".62"/></radialGradient>
+<radialGradient id="haze"><stop offset="0" stop-color="#7ee787" stop-opacity=".10"/><stop offset="1" stop-color="#7ee787" stop-opacity="0"/></radialGradient>
+<radialGradient id="haze2"><stop offset="0" stop-color="#d2a8ff" stop-opacity=".12"/><stop offset="1" stop-color="#d2a8ff" stop-opacity="0"/></radialGradient>
+<filter id="duo" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope=".86" intercept=".06"/><feFuncG type="linear" slope=".93" intercept=".10"/><feFuncB type="linear" slope=".96" intercept=".19"/></feComponentTransfer></filter>
+<filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="rim" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.5"/></filter>
+<clipPath id="orb"><circle cx="152" cy="0" r="78"/></clipPath>
+<clipPath id="win"><rect width="960" height="315" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#win)"><rect width="960" height="315" fill="#0d1117"/><ellipse cx="870" cy="40" rx="330" ry="200" fill="url(#haze2)"/><ellipse cx="60" cy="315" rx="300" ry="220" fill="url(#haze)"/></g>
 <rect x=".5" y=".5" width="959" height="314" rx="14" fill="none" stroke="#30363d"/>
+<rect x="14" y="1" width="932" height="1" fill="url(#glass)" opacity=".8"/>
 <circle cx="26" cy="26" r="6" fill="#ff5f57"/><circle cx="46" cy="26" r="6" fill="#febc2e"/><circle cx="66" cy="26" r="6" fill="#28c840"/>
 <text x="480.0" y="30" fill="#8b949e" font-size="12" text-anchor="middle">mahmoud514@github ~ % git log --graph --all</text>
 <rect x="0" y="48" width="960" height="1" fill="#21262d"/>
-<text x="32" y="88" fill="#e6edf3" font-size="17" font-weight="700">226 contributions in the last year</text>
+<text x="32" y="88" fill="#f0f6fc" font-size="17" font-weight="700">226 contributions in the last year</text>
 <text x="928" y="88" fill="#8b949e" font-size="12" text-anchor="end">2025-12-21 → 2026-12-21</text>
 <text x="84" y="136" fill="#8b949e" font-size="11">Dec</text>
 <text x="114" y="136" fill="#8b949e" font-size="11">Jan</text>
@@ -319,7 +334,7 @@
 <rect x="699" y="238" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="714" y="148" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="714" y="163" width="13" height="13" rx="2" fill="#161b22"/>
-<rect x="714" y="178" width="13" height="13" rx="2" fill="#0e4429"/>
+<rect x="714" y="178" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="714" y="193" width="13" height="13" rx="2" fill="#26a641"/>
 <rect x="714" y="208" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="714" y="223" width="13" height="13" rx="2" fill="#161b22"/>
@@ -390,7 +405,7 @@
 <rect x="864" y="148" width="13" height="13" rx="2" fill="#006d32"/>
 <rect x="864" y="163" width="13" height="13" rx="2" fill="#161b22"/>
 <g><animateMotion dur="22s" repeatCount="indefinite" rotate="auto" path="M 70,154.5 L 883,154.5 Q 891,154.5 891,162.5 L 70,161.5 Q 70,169.5 78,169.5 L 78,169.5 Q 70,169.5 70,177.5 L 891,176.5 Q 891,184.5 883,184.5 L 883,184.5 Q 891,184.5 891,192.5 L 70,191.5 Q 70,199.5 78,199.5 L 78,199.5 Q 70,199.5 70,207.5 L 891,206.5 Q 891,214.5 883,214.5 L 883,214.5 Q 891,214.5 891,222.5 L 70,221.5 Q 70,229.5 78,229.5 L 78,229.5 Q 70,229.5 70,237.5 L 891,236.5 Q 891,244.5 883,244.5 L 883,244.5 Q 891,244.5 891,252.5"/><g><rect x="-11" y="-5" width="22" height="10" rx="3" fill="#f0883e"/><rect x="-3" y="-4" width="9" height="8" rx="2" fill="#161b22"/><rect x="-9" y="-4" width="4" height="3" rx="1" fill="#161b22"/><rect x="-9" y="1" width="4" height="3" rx="1" fill="#161b22"/><rect x="8" y="-4" width="2" height="2" fill="#ffe08a"/><rect x="8" y="2" width="2" height="2" fill="#ffe08a"/><rect x="-8" y="-7" width="5" height="2" rx="1" fill="#0d1117"/><rect x="-8" y="5" width="5" height="2" rx="1" fill="#0d1117"/><rect x="5" y="-7" width="5" height="2" rx="1" fill="#0d1117"/><rect x="5" y="5" width="5" height="2" rx="1" fill="#0d1117"/></g></g>
-<text x="32" y="277" fill="#8b949e" font-size="12">best day 74 (2026-10-24) · longest streak 4d · 18 active days</text>
+<text x="32" y="277" fill="#8b949e" font-size="12">best day 74 (2026-10-24) · longest streak 4d · 17 active days</text>
 <text x="757" y="277" fill="#8b949e" font-size="12" text-anchor="end">Less</text>
 <rect x="803" y="267" width="13" height="13" rx="2" fill="#161b22"/>
 <rect x="820" y="267" width="13" height="13" rx="2" fill="#0e4429"/>
