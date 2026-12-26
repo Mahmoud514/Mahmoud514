@@ -29,7 +29,7 @@
 <text x="288" y="108" fill="url(#ring)" font-size="17" font-weight="700">mahmoud@github</text>
 <rect x="288" y="124" width="302" height="1" fill="url(#bar)" opacity=".5"/>
 <text x="288" y="153" fill="#a5d6ff" font-size="13" font-weight="600">OS</text><text x="400" y="153" fill="#f0f6fc" font-size="13">Windows 11 · WSL2 Ubuntu</text>
-<text x="288" y="174" fill="#a5d6ff" font-size="13" font-weight="600">Uptime</text><text x="400" y="174" fill="#f0f6fc" font-size="13">7y 7m 14d</text>
+<text x="288" y="174" fill="#a5d6ff" font-size="13" font-weight="600">Uptime</text><text x="400" y="174" fill="#f0f6fc" font-size="13">7y 7m 15d</text>
 <text x="288" y="195" fill="#a5d6ff" font-size="13" font-weight="600">Shell</text><text x="400" y="195" fill="#f0f6fc" font-size="13">zsh</text>
 <text x="288" y="216" fill="#a5d6ff" font-size="13" font-weight="600">Editor</text><text x="400" y="216" fill="#f0f6fc" font-size="13">VS Code · Neovim</text>
 <text x="288" y="237" fill="#a5d6ff" font-size="13" font-weight="600">Stack</text><text x="400" y="237" fill="#f0f6fc" font-size="13">Rust · TypeScript · Python · Move</text>
